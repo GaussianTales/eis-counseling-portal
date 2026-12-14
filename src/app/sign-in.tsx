@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Body, Button, Card, ErrorText, Field, Muted, Screen, styles } from '@/components/ui';
 import { sendEmailCode, signInWithProvider, verifyEmailCode } from '@/lib/auth';
+import { demoAccounts, isDemo, signInDemo } from '@/lib/demo';
 
 export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +26,18 @@ export default function SignIn() {
   return (
     <Screen title="EIS College Counseling" showUser={false}>
       <Body>Elite International School of Ulaanbaatar</Body>
+
+      {isDemo && (
+        <Card title="Try the demo">
+          <Muted>Pick a role to look around. Every person and record here is fictional, and the data resets every night.</Muted>
+          {demoAccounts.map((a) => (
+            <View key={a.email} style={{ gap: 2 }}>
+              <Button label={`Sign in as ${a.label}`} disabled={busy} onPress={() => run(() => signInDemo(a.email))} />
+              <Text style={[styles.muted, { textAlign: 'center', fontSize: 12 }]}>{a.note}</Text>
+            </View>
+          ))}
+        </Card>
+      )}
 
       <Card title="Students and staff">
         <Muted>Use the same Microsoft account you use for Teams.</Muted>
