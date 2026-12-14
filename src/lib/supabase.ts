@@ -6,7 +6,8 @@ import { AppState, Platform } from 'react-native';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
-export const isConfigured = Boolean(url && key);
+// True only once real values replace the placeholders from .env.example.
+export const isConfigured = Boolean(url && key && !url.includes('YOUR-PROJECT-REF') && !key.startsWith('PASTE-'));
 
 export const supabase = createClient(url ?? 'http://localhost:54321', key ?? 'missing-key', {
   auth: {

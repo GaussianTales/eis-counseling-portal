@@ -43,6 +43,9 @@ and checked by [`supabase/tests/rls_check.sql`](supabase/tests/rls_check.sql) (2
 
 ## Getting started (step by step)
 
+**Shortcut:** if your Supabase project already exists, follow [`docs/setup-checklist.md`](docs/setup-checklist.md).
+It uses one paste-in file, [`supabase/setup/eis-portal-setup.sql`](supabase/setup/eis-portal-setup.sql), for the whole database.
+
 You need: a computer with [Node.js 20+](https://nodejs.org), a free [Supabase](https://supabase.com)
 account, and, to try it on a phone, the **Expo Go** app.
 
@@ -56,8 +59,10 @@ account, and, to try it on a phone, the **Expo Go** app.
 
 ### 2. Create the database tables and rules
 
-Easiest way (no command line): in the Supabase dashboard open **SQL Editor → New query**, paste the
-whole of `supabase/migrations/20261214000000_foundation.sql`, and click **Run**.
+Easiest way (no command line): put your email at the bottom of
+`supabase/setup/eis-portal-setup.sql`, then in the Supabase dashboard open **SQL Editor → New query**,
+paste the whole file, and click **Run**. It contains every migration plus your first-admin invite,
+so you can skip step 7 below.
 
 Command-line way (better once you have more migrations):
 
