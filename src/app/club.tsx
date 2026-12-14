@@ -14,13 +14,16 @@ type Membership = {
 
 export default function ClubHome() {
   const { profile } = useAuth();
-  // Only memberships for clubs this teacher advises come back (database rule).
-  const members = useQuery<Membership[]>(() =>
-    supabase
+  // The database also lets a club head see a member's other clubs, so keep this list to their own clubs.
+  const members = useQuery<Membership[]>(async () => {
+    const mine = await supabase.from('club_advisers').select('club_id').eq('adviser_id', profile!.id);
+    if (mine.error) return mine as never;
+    return supabase
       .from('club_memberships')
       .select('club_id, student_id, status, clubs(name), students(profiles(full_name))')
-      .order('status') as never,
-  );
+      .in('club_id', (mine.data ?? []).map((c) => c.club_id))
+      .order('status') as never;
+  });
 
   async function setStatus(m: Membership, status: 'verified' | 'declined') {
     await supabase

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { signOut } from '@/lib/auth';
+import { isDemo } from '@/lib/demo';
 import { roleLabel } from '@/lib/roles';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -33,6 +34,11 @@ export function Screen({ title, children, showUser = true }: { title: string; ch
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
+        {isDemo && (
+          <View style={styles.demoBanner}>
+            <Text style={styles.demoBannerText}>Demo: all people and data are fictional</Text>
+          </View>
+        )}
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
           {showUser && profile && (
@@ -124,6 +130,8 @@ export const styles = StyleSheet.create({
   container: { padding: 20, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   header: { gap: 6, marginBottom: 4 },
+  demoBanner: { backgroundColor: '#FFF4D6', borderColor: '#C8A24A', borderWidth: 1, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10 },
+  demoBannerText: { color: '#6B4E00', fontSize: 13, fontWeight: '600', textAlign: 'center' },
   title: { fontSize: 26, fontWeight: '700', color: colors.navy },
   userRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   card: {

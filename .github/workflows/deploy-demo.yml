@@ -1,0 +1,65 @@
+# Builds the web app in demo mode and publishes it to GitHub Pages:
+#   https://gaussiantales.github.io/eis-counseling-portal/
+# The Supabase URL and publishable key below are public by design (they ship in
+# every browser build). Never put the service_role / sb_secret_ key here.
+name: Deploy demo site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  EXPO_PUBLIC_SUPABASE_URL: https://baaxzkcesolwnxigrzyz.supabase.co
+  EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_Sr40AfGTOpwyRXcOPJqDzg_jMI38ZqD
+  EXPO_PUBLIC_DEMO: '1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Serve from /eis-counseling-portal/
+        run: jq '.expo.experiments.baseUrl = "/eis-counseling-portal"' app.json > app.tmp.json && mv app.tmp.json app.json
+      - run: npx expo export --platform web
+      - name: Let deep links (e.g. /student) load the app
+        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - name: Check a demo account can sign in
+        run: |
+          code=$(curl -s -o /tmp/login.json -w '%{http_code}' \
+            "$EXPO_PUBLIC_SUPABASE_URL/auth/v1/token?grant_type=password" \
+            -H "apikey: $EXPO_PUBLIC_SUPABASE_KEY" -H 'content-type: application/json' \
+            -d '{"email":"student@eis-demo.example","password":"EIS-demo-2026"}')
+          echo "demo sign-in HTTP $code"
+          if [ "$code" != "200" ]; then cat /tmp/login.json; exit 1; fi
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
